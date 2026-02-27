@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Private Chat ❤️</title>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged }
+from "https://www.gstatic.com/firebasejs/12.9.0/firebase-auth.js";
+import { getFirestore, collection, addDoc, onSnapshot, query, orderBy }
+from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD_LuCCp5kjAXQReNt2ffMYDdj_nOnPvDs",
+  authDomain: "manoj-kaswan.firebaseapp.com",
+  projectId: "manoj-kaswan",
+  storageBucket: "manoj-kaswan.firebasestorage.app",
+  messagingSenderId: "801730578137",
+  appId: "1:801730578137:web:b2ba246d878537a13ae0c8",
+  measurementId: "G-4DEZSHHGX9"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+onAuthStateChanged(auth, user => {
+  if(user){
+    document.getElementById("loginBox").style.display="none";
+    document.getElementById("chatBox").style.display="block";
+  }
+});
+
+window.signup = () => {
+  const email = document.getElementById("emailInput").value;
+  const pass = document.getElementById("passInput").value;
+  createUserWithEmailAndPassword(auth,email,pass);
+}
+
+window.login = () => {
+  const email = document.getElementById("emailInput").value;
+  const pass = document.getElementById("passInput").value;
+  signInWithEmailAndPassword(auth,email,pass);
+}
+
+window.sendMessage = async () => {
+  const msg = document.getElementById("msgInput").value;
+  if(msg !== ""){
+    await addDoc(collection(db,"messages"),{
+      text: msg,
+      time: Date.now()
+    });
+    document.getElementById("msgInput").value="";
+  }
+}
+
+const q = query(collection(db,"messages"), orderBy("time"));
+onSnapshot(q,(snapshot)=>{
+  let html="";
+  snapshot.forEach(doc=>{
+    html += "<p>"+doc.data().text+"</p>";
+  });
+  document.getElementById("messages").innerHTML=html;
+});
+
+</script>
+</head>
+
+<body style="text-align:center;font-family:Arial">
+
+<div id="loginBox">
+<h2>Login / Signup</h2>
+<input id="emailInput" placeholder="Email"><br><br>
+<input id="passInput" type="password" placeholder="Password"><br><br>
+<button onclick="signup()">Sign Up</button>
+<button onclick="login()">Login</button>
+</div>
+
+<div id="chatBox" style="display:none;">
+<h2>Our Private Chat ❤️</h2>
+<input id="msgInput" placeholder="Message">
+<button onclick="sendMessage()">Send</button>
+<div id="messages"></div>
+</div>
+
+</body>
+</html>
